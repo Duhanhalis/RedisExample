@@ -1,0 +1,71 @@
+version: '3.8'
+services:
+  redis-master:
+    image: redis:latest
+    command: ["redis-server", "/usr/local/etc/redis/redis-master.conf"]
+    volumes:
+      - ./Redis/redis-master.conf:/usr/local/etc/redis/redis-master.conf
+    ports:
+      - "6379:6379"
+    networks:
+      - redis-network
+  redis-replica1:
+    image: redis:latest
+    command: ["redis-server", "/usr/local/etc/redis/redis-replica.conf"]
+    volumes:
+      - ./Redis/redis-replica.conf:/usr/local/etc/redis/redis-replica.conf
+      - redis_data:/data
+    networks:
+      - redis-network
+  redis-replica2:
+    image: redis:latest
+    command: ["redis-server", "/usr/local/etc/redis/redis-replica.conf"]
+    volumes:
+      - ./Redis/redis-replica.conf:/usr/local/etc/redis/redis-replica.conf
+      - redis_data:/data
+    networks:
+      - redis-network
+  redis-sentinel1:
+    image: redis:latest
+    command: ["redis-sentinel", "/usr/local/etc/redis/redis-sentinel1.conf"]
+    volumes:
+      - ./Redis/redis-sentinel1.conf:/usr/local/etc/redis/redis-sentinel1.conf
+    ports:
+      - "26379:26379"
+    depends_on:
+      - redis-master
+      - redis-replica1
+      - redis-replica2
+    networks:
+      - redis-network
+  redis-sentinel2:
+    image: redis:latest
+    command: ["redis-sentinel", "/usr/local/etc/redis/redis-sentinel2.conf"]
+    volumes:
+      - ./Redis/redis-sentinel2.conf:/usr/local/etc/redis/redis-sentinel2.conf
+    ports:
+      - "26380:26380"
+    depends_on:
+      - redis-master
+      - redis-replica1
+      - redis-replica2
+    networks:
+      - redis-network
+  redis-sentinel3:
+    image: redis:latest
+    command: ["redis-sentinel", "/usr/local/etc/redis/redis-sentinel3.conf"]
+    volumes:
+      - ./Redis/redis-sentinel3.conf:/usr/local/etc/redis/redis-sentinel3.conf
+    ports:
+      - "26381:26381"
+    depends_on:
+      - redis-master
+      - redis-replica1
+      - redis-replica2
+    networks:
+      - redis-network
+networks:
+  redis-network:
+    driver: bridge
+volumes:
+  redis_data:
